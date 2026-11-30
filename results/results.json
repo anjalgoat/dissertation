@@ -1,0 +1,154 @@
+{
+  "gas": {
+    "Bond transfer (eligibility checked)": 73428,
+    "Atomic DvP settlement (both legs)": 112722,
+    "Separate delivery + payment (two transactions)": 158079
+  },
+  "notes": {
+    "S14 events replayed": 5,
+    "A01 reentrancy": {
+      "attempts": 2,
+      "blocked": 2,
+      "settledOnce": true
+    },
+    "A03 front-run atomic": {
+      "attackerFirst": true,
+      "buyerLoss": 0
+    },
+    "A04 front-run separate": {
+      "buyerLossCents": "3000000000"
+    },
+    "A05 negative control": {
+      "steps": 300,
+      "realViolations": 0,
+      "mutantViolations": 114,
+      "realAccepted": 166,
+      "mutantAccepted": 271
+    },
+    "A06 reconciliation gas": [
+      {
+        "holders": 10,
+        "gas": 79394
+      },
+      {
+        "holders": 25,
+        "gas": 259202
+      },
+      {
+        "holders": 50,
+        "gas": 824878
+      },
+      {
+        "holders": 100,
+        "gas": 2953742
+      }
+    ],
+    "R01 reorg": {
+      "depth": 2,
+      "finalAtK1": true,
+      "finalAtK3": false,
+      "legsConsistentAfterReorg": true
+    }
+  },
+  "baseline": [
+    {
+      "id": "F1",
+      "condition": "Buyer has insufficient cash",
+      "separate": {
+        "delivered": true,
+        "paid": false,
+        "outcome": "Seller exposed (delivered, unpaid)"
+      },
+      "dvp": {
+        "outcome": "Failed, no exposure",
+        "recordedReason": "custom error"
+      },
+      "exposureEUR": 1000000
+    },
+    {
+      "id": "F2",
+      "condition": "Buyer eligibility revoked before settlement",
+      "separate": {
+        "delivered": false,
+        "paid": true,
+        "outcome": "Buyer exposed (paid, not delivered)"
+      },
+      "dvp": {
+        "outcome": "Failed, no exposure",
+        "recordedReason": "Bond: recipient not eligible"
+      },
+      "exposureEUR": 1000000
+    },
+    {
+      "id": "F3",
+      "condition": "Buyer frozen on regulator direction",
+      "separate": {
+        "delivered": false,
+        "paid": true,
+        "outcome": "Buyer exposed (paid, not delivered)"
+      },
+      "dvp": {
+        "outcome": "Failed, no exposure",
+        "recordedReason": "Bond: recipient frozen"
+      },
+      "exposureEUR": 1000000
+    },
+    {
+      "id": "F4",
+      "condition": "Seller has insufficient bonds",
+      "separate": {
+        "delivered": false,
+        "paid": true,
+        "outcome": "Buyer exposed (paid, not delivered)"
+      },
+      "dvp": {
+        "outcome": "Failed, no exposure",
+        "recordedReason": "custom error"
+      },
+      "exposureEUR": 1000000
+    },
+    {
+      "id": "F5",
+      "condition": "Buyer withdraws cash approval after agreeing",
+      "separate": {
+        "delivered": true,
+        "paid": false,
+        "outcome": "Seller exposed (delivered, unpaid)"
+      },
+      "dvp": {
+        "outcome": "Failed, no exposure",
+        "recordedReason": "custom error"
+      },
+      "exposureEUR": 1000000
+    }
+  ],
+  "invariant": {
+    "seed": 20261130,
+    "steps": 1000,
+    "accepted": 313,
+    "rejected": 687,
+    "byOp": {
+      "dvp": {
+        "accepted": 64,
+        "rejected": 364
+      },
+      "transfer": {
+        "accepted": 54,
+        "rejected": 323
+      },
+      "toggleElig": {
+        "accepted": 96,
+        "rejected": 0
+      },
+      "toggleFreeze": {
+        "accepted": 99,
+        "rejected": 0
+      }
+    },
+    "violations": 0,
+    "rejectedChangedState": 0,
+    "ineligibleGained": 0,
+    "frozenMoved": 0,
+    "dvpPartial": 0
+  }
+}

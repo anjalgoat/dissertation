@@ -1,0 +1,94 @@
+{
+  "chains": {
+    "bondLedger": 31337,
+    "cashLedger": 31338
+  },
+  "trade": {
+    "units": 10,
+    "cashEUR": 1000000
+  },
+  "timelocks": {
+    "bondSeconds": 7200,
+    "cashSeconds": 3600
+  },
+  "rows": [
+    {
+      "scenario": "X1",
+      "label": "Happy path",
+      "transactions": 6,
+      "gas": 670901,
+      "outcome": "Settled: both legs delivered",
+      "buyerLossEUR": 0,
+      "lockSeconds": {
+        "bond": 7200,
+        "cash": 3600
+      },
+      "note": ""
+    },
+    {
+      "scenario": "X2",
+      "label": "Buyer claims after bond timelock (latency or outage)",
+      "transactions": 7,
+      "gas": 648205,
+      "outcome": "Buyer exposed: paid, no bonds",
+      "buyerLossEUR": 1000000,
+      "lockSeconds": {
+        "bond": 7200,
+        "cash": 3600
+      },
+      "note": "HTLC: expired"
+    },
+    {
+      "scenario": "X3",
+      "label": "Buyer's eligibility revoked after seller claims cash",
+      "transactions": 8,
+      "gas": 678990,
+      "outcome": "Buyer exposed: paid, no bonds",
+      "buyerLossEUR": 1000000,
+      "lockSeconds": {
+        "bond": 7200,
+        "cash": 3600
+      },
+      "note": "Bond: recipient not eligible"
+    },
+    {
+      "scenario": "X4",
+      "label": "Seller never reveals the secret",
+      "transactions": 6,
+      "gas": 625533,
+      "outcome": "Unwound: both legs refunded",
+      "buyerLossEUR": 0,
+      "lockSeconds": {
+        "bond": 7200,
+        "cash": 3600
+      },
+      "note": ""
+    },
+    {
+      "scenario": "X5",
+      "label": "Timelocks mis-ordered (cash lock outlasts bond lock)",
+      "transactions": 7,
+      "gas": 648229,
+      "outcome": "Buyer exposed: paid, no bonds",
+      "buyerLossEUR": 1000000,
+      "lockSeconds": {
+        "bond": 3600,
+        "cash": 7200
+      },
+      "note": "HTLC: expired"
+    },
+    {
+      "scenario": "X0",
+      "label": "Single-ledger atomic DvP (baseline)",
+      "transactions": 5,
+      "gas": 394550,
+      "outcome": "Settled: both legs delivered",
+      "buyerLossEUR": 0,
+      "lockSeconds": {
+        "bond": 0,
+        "cash": 0
+      },
+      "note": ""
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+
+
+  Scenario tests: transfer controls (P-ELIG, P-FRZ, P-ROLE)
+    ✔ S01 [EU-T1, EU-T4, UK-T1, US-T1] authorised transfer between eligible holders succeeds (295ms)
+    ✔ S02 [EU-T1, UK-T1, US-T1] transfer to an ineligible recipient is rejected and changes no balance
+    ✔ S03 [EU-T4, UK-T1] sender whose eligibility was revoked cannot transfer
+    ✔ S04 [EU-T4, US-T1] eligibility lapses at its expiry date without any further action
+    ✔ S05 [EU-T5, EU-O3, UK-O3] only the registrar can change eligibility; issuer and operator cannot
+    ✔ S06 [UK-T2] account frozen on regulator direction can neither send nor receive
+    ✔ S07 [UK-T2] operator can prohibit all transfers; ownership record is unchanged while paused
+    ✔ S08 [UK-O7, US-T2, EU-O3] forced transfer (rectification) only by operator, needs a reason, logs an event
+    ✔ S09 [UK-O7] forced transfer cannot move bonds to an ineligible account
+
+  Scenario tests: ownership record and issuance (P-OWN, P-CAP, P-LOG)
+    ✔ S10 [EU-O8, UK-O2] transfer above balance is rejected (no overdraft or debit balance)
+    ✔ S11 [EU-O8, UK-O2, EU-O3] no creation after issuance closed; only issuer may issue
+    ✔ S12 [EU-T2] issue cap enforced and EUR 1bn pilot limit checked at deployment
+    ✔ S13 [EU-O1, EU-O6, UK-O1, UK-O6] reconciliation: sum of holder balances equals total issue
+    ✔ S14 [UK-O5, US-O3, EU-O1, UK-O6] holder register rebuilt from the event log matches on-chain balances
+    ✔ S15 [EU-O8, EU-O3] redemption/burn path is closed (out of scope) and cannot delete securities
+
+  Scenario tests: atomic DvP settlement (P-DVP, P-CASH)
+    ✔ D01 [EU-S5, UK-S3, EU-S4, UK-S2] successful DvP moves both legs in one transaction
+    ✔ D02 [EU-S1] unconfirmed trade cannot settle
+    ✔ D03 [UK-S1] settled trade is irrevocable: cannot be settled again or cancelled
+    ✔ D04 [EU-S1] failed attempt is recorded, moves nothing, and the trade can be retried
+    ✔ D05 [EU-S2, UK-S4] cash leg uses the external cash token; the DvP contract holds no assets
+
+  Baseline happy path
+    ✔ D06 [baseline] separate delivery then payment succeeds when nothing fails (two transactions)
+
+  Failure tests: separate delivery and payment vs atomic DvP
+    ✔ B-F1 [EU-S1, EU-S5, UK-S3] Buyer has insufficient cash
+    ✔ B-F2 [EU-S1, EU-S5, UK-S3] Buyer eligibility revoked before settlement
+    ✔ B-F3 [EU-S1, EU-S5, UK-S3] Buyer frozen on regulator direction
+    ✔ B-F4 [EU-S1, EU-S5, UK-S3] Seller has insufficient bonds
+    ✔ B-F5 [EU-S1, EU-S5, UK-S3] Buyer withdraws cash approval after agreeing
+
+  Automated invariant test (randomised operation sequence)
+    ✔ I01 [EU-O6, EU-O8, UK-O1, UK-O2, EU-T1, UK-T2, EU-S5] 1000 random operations, invariants checked after each (8016ms)
+
+  Adversarial tests (threat model, Section 5)
+    ✔ A01 [EU-S5, UK-S3] Re-entrant cash token cannot settle a trade twice
+    ✔ A02 [EU-S5] Outsider cannot call the internal settlement function directly
+    ✔ A03 [EU-S1, EU-S5, UK-S3] Seller front-runs settlement by moving bonds away: atomic DvP moves nothing
+    ✔ A04 [contrast] Same front-run under separate settlement leaves the buyer exposed
+    ✔ A05 [EU-T1, UK-T1, US-T1] Negative control: the tests detect a token with its transfer controls removed (1098ms)
+    ✔ A06 [EU-O6, UK-O1] On-demand reconciliation cost grows faster than linearly with holders (946ms)
+    ✔ R01 [UK-S1, UK-S2, EU-S4] Simulated 2-block reorganisation undoes a 'settled' trade; a 3-confirmation rule would not have reported it final
+
+
+  34 passing (11s)
+
